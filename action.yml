@@ -1,0 +1,79 @@
+# Marketplace listing for sbom-attest audit. The action itself lives in https://github.com/Mattbusel/sbom-attest (v0.5.0);
+# this file forwards every input and output to it unchanged.
+name: sbom-attest audit
+description: "Fail the build when your published SBOM does not match what the build links: omitted, phantom or drifted deps."
+author: Tensorust
+branding:
+  icon: shield
+  color: red
+inputs:
+  sbom:
+    description: Path to the SBOM you publish (CycloneDX or SPDX JSON).
+    required: true
+  manifest-path:
+    description: Cargo.toml of the build the SBOM describes.
+    required: false
+    default: Cargo.toml
+  package:
+    description: 'Workspace package the SBOM describes (default: the whole workspace).'
+    required: false
+    default: ''
+  target:
+    description: 'Target the SBOM describes: auto (what the SBOM records, else the host), a triple, all or host.'
+    required: false
+    default: auto
+  features:
+    description: Cargo features the release is built with (comma separated).
+    required: false
+    default: ''
+  waive:
+    description: Checks to skip, comma separated. Every waiver is printed and written into the report. Leave empty to enforce
+      all of them.
+    required: false
+    default: ''
+  args:
+    description: Extra arguments for `sbom-attest audit` (e.g. --binary target/release/app, --compile-commands build/compile_commands.json).
+    required: false
+    default: ''
+  version:
+    description: sbom-attest version to install.
+    required: false
+    default: 0.5.0
+  pro-key:
+    description: 'SBOM Attest Pro key (https://sbom.tensorust.com). When set, the SBOM is also attested to Pro: daily advisory
+      re-checks of the release, drift from the previous release, your project policy and a signed release receipt. Pass it
+      from a secret.'
+    required: false
+    default: ''
+  pro-project:
+    description: 'Pro project name (default: the repository name).'
+    required: false
+    default: ''
+  pro-release:
+    description: 'Pro release name (default: the tag or branch name, plus the short commit for branches).'
+    required: false
+    default: ''
+outputs:
+  result:
+    description: pass or fail
+    value: ${{ steps.run.outputs.result }}
+  report:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+  - id: run
+    uses: Mattbusel/sbom-attest@v0.5.0
+    with:
+      sbom: ${{ inputs.sbom }}
+      manifest-path: ${{ inputs.manifest-path }}
+      package: ${{ inputs.package }}
+      target: ${{ inputs.target }}
+      features: ${{ inputs.features }}
+      waive: ${{ inputs.waive }}
+      args: ${{ inputs.args }}
+      version: ${{ inputs.version }}
+      pro-key: ${{ inputs.pro-key }}
+      pro-project: ${{ inputs.pro-project }}
+      pro-release: ${{ inputs.pro-release }}
