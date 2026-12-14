@@ -1,4 +1,4 @@
-# Marketplace listing for sbom-attest audit. The action itself lives in https://github.com/Mattbusel/sbom-attest (v0.5.0);
+# Marketplace listing for sbom-attest audit. The action itself lives in https://github.com/Mattbusel/sbom-attest (v0.5.1);
 # this file forwards every input and output to it unchanged.
 name: sbom-attest audit
 description: "Fail the build when your published SBOM does not match what the build links: omitted, phantom or drifted deps."
@@ -38,7 +38,7 @@ inputs:
   version:
     description: sbom-attest version to install.
     required: false
-    default: 0.5.0
+    default: 0.5.1
   pro-key:
     description: 'SBOM Attest Pro key (https://sbom.tensorust.com). When set, the SBOM is also attested to Pro: daily advisory
       re-checks of the release, drift from the previous release, your project policy and a signed release receipt. Pass it
@@ -64,7 +64,7 @@ runs:
   using: composite
   steps:
   - id: run
-    uses: Mattbusel/sbom-attest@v0.5.0
+    uses: Mattbusel/sbom-attest@v0.5.1
     with:
       sbom: ${{ inputs.sbom }}
       manifest-path: ${{ inputs.manifest-path }}
